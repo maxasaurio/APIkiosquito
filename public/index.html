@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Supermercado MockAPI</title>
+    <title>Supermercado</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -13,7 +13,7 @@
     <div id="contenedor">
 
         <header>
-            <h1>SUPERMERCADO MOCKAPI</h1>
+            <h1>SUPERMERCADO</h1>
         </header>
 
         <p class="mensajes">Área de mensajes</p>
@@ -56,6 +56,9 @@
 
                     <input type="text" name="seccion" placeholder="Seccion" required>
 
+                    <!-- Imagen del producto (se sube a imgBB) -->
+                    <input type="file" name="imagen" accept="image/*" required>
+
                     <input type="submit" value="Agregar">
 
                 </form>
@@ -74,6 +77,11 @@
                     <input type="number" name="precio" placeholder="Precio" required>
 
                     <input type="text" name="seccionOriginal" placeholder="Seccion" readonly>
+
+                    <!-- Imagen nueva (opcional): si no se elige, se conserva la actual -->
+                    <input type="file" name="imagen" accept="image/*">
+
+                    <input type="hidden" name="imagenActual">
 
                     <input type="hidden" name="idProducto">
 
@@ -127,9 +135,9 @@
 
     </div>
 
-    <script src="./js/mostrarMensajes.js"></script>
-    <script src="./js/modulos.js"></script>
-    <script src="./js/eventos.js"></script>
+    <script src="./js2/mostrarMensajes.js"></script>
+    <script src="./js2/modulos.js"></script>
+    <script src="./js2/eventos.js"></script>
 
 </body>
 

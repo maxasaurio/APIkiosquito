@@ -1,14 +1,34 @@
 //=========================================
-// CONFIGURACIÓN DE MOCKAPI
+// CONFIGURACIÓN DE LA API
 //=========================================
-// Endpoint base de MockAPI para los productos.
-// NOTA: Si en tu proyecto de MockAPI creaste el recurso como "productos", se usará esa URL.
-// Si aún no lo creaste o tu recurso se llama "personas", puedes modificar el nombre aquí:
-const API_URL = "https://6a73b2b015e0453fe1b424ed.mockapi.io/productos";
+// Endpoint de la API REST propia (Express + MySQL).
+// Como el front se sirve desde la carpeta "public" del mismo servidor, alcanza con la ruta relativa.
+const API_URL = "/productos";
 
-// Lista de productos cargada en memoria desde MockAPI
+// Clave de la API de imgBB (pegá acá tu clave)
+const IMGBB_KEY = "55226dc2a59618239f511da52b918e25";
+
+// Lista de productos cargada en memoria desde la API
 let productos = [];
 
+// Sube una imagen a imgBB y devuelve la URL
+const subirImagen = async (archivo) => {
+    const formData = new FormData();
+    formData.append("image", archivo);
+
+    const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    if (!data.success) {
+        throw new Error(data.error?.message || "Error de imgBB");
+    }
+
+    return data.data.url;
+};
 
 //=========================================
 // 1. CARGAR TODOS LOS REGISTROS (GET)
@@ -17,7 +37,7 @@ let productos = [];
 const obtenerProductos = () => {
 
     const contenedor = document.querySelector("#listadoProductos");
-    contenedor.innerHTML = "<p>Cargando productos desde MockAPI...</p>";
+    contenedor.innerHTML = "<p>Cargando productos...</p>";
 
     fetch(API_URL, {
         method: 'GET',
@@ -36,16 +56,15 @@ const obtenerProductos = () => {
     .catch(error => {
         console.error('Error al obtener productos:', error);
 
-        let mensajeError = `Error al cargar productos desde MockAPI (${error.message}).`;
+        let mensajeError = `Error al cargar productos desde la API (${error.message}).`;
         if (error.message.includes("404")) {
             mensajeError = `No se encontró el endpoint <b>"${API_URL}"</b> (Error 404).<br><br>` +
-                           `Por favor verifica que hayas creado el recurso <b>productos</b> en tu cuenta de ` +
-                           `<a href="https://mockapi.io" target="_blank">mockapi.io</a>, o si tu recurso se llama ` +
-                           `<b>personas</b>, cambia la variable <code>API_URL</code> en <code>js/modulos.js</code>.`;
+                           `Por favor verifica que el servidor esté corriendo y que hayas abierto ` +
+                           `la página desde <b>http://localhost:4000</b>.`;
         }
 
         contenedor.innerHTML = `<p style="color: crimson; text-align: center; padding: 10px;">${mensajeError}</p>`;
-        mostrarMensaje("Error al conectar con MockAPI", true);
+        mostrarMensaje("Error al conectar con la API", true);
     });
 
 };
@@ -74,10 +93,13 @@ const mostrarProductos = (lista = productos) => {
         contenedor.innerHTML += `
         <div class="producto">
 
-            <div class="info">
-                <p><b>${nombre}</b></p>
-                <p>Precio: $${precio}</p>
-                <p>Seccion: ${seccion}</p>
+            <div class="datos">
+                ${p.imagen ? `<img class="img-producto" src="${p.imagen}" alt="${nombre}">` : ""}
+                <div class="info">
+                    <p><b>${nombre}</b></p>
+                    <p>Precio: $${precio}</p>
+                    <p>Seccion: ${seccion}</p>
+                </div>
             </div>
 
             <div class="botones">
@@ -100,6 +122,7 @@ const mostrarProductos = (lista = productos) => {
     });
 
 };
+
 //=========================================
 // 2. OBTENER UN REGISTRO A BASE DE UN ID (GET POR ID)
 //=========================================
@@ -258,10 +281,9 @@ const eliminarProducto = (id) => {
         if (!response.ok) {
             throw new Error(`Error ${response.status}: ${response.statusText}`);
         }
-        return response.json();
-    })
-    .then(productoEliminado => {
-        console.log(`${productoEliminado.id} registro eliminado de MockAPI`);
+
+        // La API responde 204 (sin contenido): no hay JSON para leer
+        console.log(`${id} registro eliminado de la API`);
 
         // Si el producto estaba en el carrito, también lo eliminamos
         carrito = JSON.parse(localStorage.getItem("carrito")) || [];
@@ -275,7 +297,7 @@ const eliminarProducto = (id) => {
     })
     .catch(error => {
         console.error('Error al eliminar producto:', error);
-        mostrarMensaje("Error al eliminar producto en MockAPI", true);
+        mostrarMensaje("Error al eliminar producto en la API", true);
     });
 
 };
@@ -285,7 +307,6 @@ const eliminarProducto = (id) => {
 //=========================================
 
 const buscarProductos = (productoBuscado) => {
-    
 
     const busquedaNombre = (productoBuscado.nombre || "").trim().toLowerCase();
     const busquedaSeccion = (productoBuscado.seccion || "").trim().toLowerCase();
